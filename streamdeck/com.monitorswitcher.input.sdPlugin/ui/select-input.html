@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<title>Select Input</title>
+		<style>
+			:root {
+				color-scheme: dark;
+			}
+			body {
+				margin: 0;
+				padding: 12px 10px;
+				background: #2d2d2d;
+				color: #d8d8d8;
+				font: 12px/1.4 "Segoe UI", Arial, sans-serif;
+			}
+			.row {
+				display: grid;
+				grid-template-columns: 90px 1fr;
+				align-items: center;
+				gap: 8px;
+				margin-bottom: 8px;
+			}
+			label {
+				color: #9a9a9a;
+				text-align: right;
+			}
+			select,
+			input {
+				box-sizing: border-box;
+				width: 100%;
+				height: 26px;
+				padding: 0 6px;
+				border: 1px solid #3d3d3d;
+				border-radius: 3px;
+				background: #3d3d3d;
+				color: #d8d8d8;
+				font: inherit;
+			}
+			select:focus,
+			input:focus {
+				outline: 1px solid #5b8def;
+			}
+			p {
+				margin: 10px 0 0 98px;
+				color: #8a8a8a;
+			}
+		</style>
+	</head>
+	<body>
+		<div class="row">
+			<label for="input">Input</label>
+			<select id="input">
+				<option value="" disabled>Choose an input…</option>
+				<option value="dp">DisplayPort</option>
+				<option value="hdmi1">HDMI 1</option>
+				<option value="hdmi2">HDMI 2</option>
+			</select>
+		</div>
+		<div class="row">
+			<label for="label">Label</label>
+			<input id="label" type="text" maxlength="14" placeholder="e.g. PC or Laptop" />
+		</div>
+		<p>
+			The key checks which input the monitor is showing before switching, and does nothing if it is already this
+			one. Inputs are recognised by their signal, which is learned the first time each input is switched to.
+		</p>
+		<script>
+			let socket;
+			let context;
+			let settings = {};
+			const inputField = document.getElementById("input");
+			const labelField = document.getElementById("label");
+
+			function show() {
+				inputField.value = settings.input ?? "";
+				labelField.value = settings.label ?? "";
+			}
+
+			function save() {
+				settings = { ...settings, input: inputField.value || undefined, label: labelField.value };
+				socket?.send(JSON.stringify({ event: "setSettings", context, payload: settings }));
+			}
+
+			inputField.addEventListener("change", save);
+			labelField.addEventListener("input", save);
+
+			// Called by Stream Deck when the property inspector loads.
+			window.connectElgatoStreamDeckSocket = (port, uuid, registerEvent, info, actionInfo) => {
+				context = uuid;
+				settings = JSON.parse(actionInfo).payload?.settings ?? {};
+				show();
+				socket = new WebSocket(`ws://127.0.0.1:${port}`);
+				socket.addEventListener("open", () => socket.send(JSON.stringify({ event: registerEvent, uuid })));
+				socket.addEventListener("message", (message) => {
+					const data = JSON.parse(message.data);
+					if (data.event === "didReceiveSettings") {
+						settings = data.payload?.settings ?? {};
+						show();
+					}
+				});
+			};
+		</script>
+	</body>
+</html>

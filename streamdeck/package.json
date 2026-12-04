@@ -1,0 +1,21 @@
+{
+  "name": "monitor-input-streamdeck",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Stream Deck plugin that switches LG monitor inputs with query, verification and animated key states.",
+  "scripts": {
+    "build": "node build.mjs",
+    "watch": "node build.mjs --watch",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@elgato/streamdeck": "3.0.7"
+  },
+  "devDependencies": {
+    "@elgato/cli": "1.10.6",
+    "@types/node": "20.19.43",
+    "esbuild": "0.28.2",
+    "typescript": "7.0.2"
+  }
+}

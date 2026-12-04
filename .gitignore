@@ -1,0 +1,5 @@
+node_modules/
+native/bin/
+streamdeck/com.monitorswitcher.input.sdPlugin/bin/
+*.tmp
+streamdeck/com.monitorswitcher.input.sdPlugin/logs/

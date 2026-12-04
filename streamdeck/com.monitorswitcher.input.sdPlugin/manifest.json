@@ -1,0 +1,29 @@
+{
+	"$schema": "https://schemas.elgato.com/streamdeck/plugins/manifest.json",
+	"Name": "Monitor Input",
+	"Version": "1.0.0.0",
+	"Author": "monitor-switcher",
+	"Description": "Switch an LG monitor's input (DisplayPort, HDMI 1, HDMI 2) over DDC/CI. Checks the current input first, skips the switch when it is already selected, confirms the switch with the monitor, and animates every key involved.",
+	"UUID": "com.monitorswitcher.input",
+	"Category": "Monitor Input",
+	"CategoryIcon": "imgs/plugin/category-icon",
+	"Icon": "imgs/plugin/marketplace",
+	"CodePath": "bin/plugin.js",
+	"PropertyInspectorPath": "ui/select-input.html",
+	"SDKVersion": 3,
+	"Software": { "MinimumVersion": "7.1" },
+	"OS": [{ "Platform": "windows", "MinimumVersion": "10" }],
+	"Nodejs": { "Version": "24", "Debug": "enabled" },
+	"Actions": [
+		{
+			"Name": "Select Input",
+			"UUID": "com.monitorswitcher.input.select",
+			"Icon": "imgs/actions/select/icon",
+			"Tooltip": "Switches the monitor to this input, unless it is already selected.",
+			"Controllers": ["Keypad"],
+			"UserTitleEnabled": false,
+			"SupportedInMultiActions": false,
+			"States": [{ "Image": "imgs/actions/select/key", "ShowTitle": false }]
+		}
+	]
+}
