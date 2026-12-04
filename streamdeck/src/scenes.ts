@@ -10,6 +10,8 @@ export interface KeyFace {
 }
 
 export interface Scene {
+	/** Identifies the state, for logs and tests. */
+	name: string;
 	draw(t: number): KeyVisual;
 	/** Animated scenes are redrawn every frame; static ones are drawn once. */
 	animated: boolean;
@@ -87,9 +89,10 @@ function activeVisual(face: KeyFace): KeyVisual {
 	};
 }
 
-const still = (draw: (t: number) => KeyVisual): Scene => ({ draw, animated: false });
-const looping = (draw: (t: number) => KeyVisual): Scene => ({ draw, animated: true });
-const transition = (duration: number, draw: (t: number) => KeyVisual, next: () => Scene): Scene => ({
+const still = (name: string, draw: (t: number) => KeyVisual): Scene => ({ name, draw, animated: false });
+const looping = (name: string, draw: (t: number) => KeyVisual): Scene => ({ name, draw, animated: true });
+const transition = (name: string, duration: number, draw: (t: number) => KeyVisual, next: () => Scene): Scene => ({
+	name,
 	draw,
 	animated: true,
 	duration,
@@ -97,18 +100,18 @@ const transition = (duration: number, draw: (t: number) => KeyVisual, next: () =
 });
 
 /** The monitor is showing this key's input. */
-export const selected = (face: KeyFace): Scene => still(() => activeVisual(face));
+export const selected = (face: KeyFace): Scene => still("selected", () => activeVisual(face));
 
 /** Another input is showing. */
-export const inactive = (face: KeyFace): Scene => still(() => base(face));
+export const inactive = (face: KeyFace): Scene => still("inactive", () => base(face));
 
 /** The current input is not known yet (startup, or a signal the plugin has not learned). */
 export const unknown = (face: KeyFace): Scene =>
-	still(() => ({ ...base(face), glyphOpacity: 0.55, badge: "question", badgeColor: colors.idleGlyph }));
+	still("unknown", () => ({ ...base(face), glyphOpacity: 0.55, badge: "question", badgeColor: colors.idleGlyph }));
 
 /** Asking the monitor which input is showing: a short arc spinning around the ring. */
 export const querying = (face: KeyFace): Scene =>
-	looping((t) => {
+	looping("querying", (t) => {
 		const head = (t / 900) % 1;
 		return {
 			...base(face),
@@ -121,7 +124,7 @@ export const querying = (face: KeyFace): Scene =>
 
 /** Pressed while already selected: a confirming double pulse, then settle as selected. */
 export const confirm = (face: KeyFace): Scene =>
-	transition(
+	transition("confirm",
 		1100,
 		(t) => {
 			const visual = activeVisual(face);
@@ -137,7 +140,7 @@ export const confirm = (face: KeyFace): Scene =>
 
 /** The input being switched away from: amber ring draining and refilling, glyph fading. */
 export const leaving = (face: KeyFace): Scene =>
-	looping((t) => {
+	looping("leaving", (t) => {
 		const phase = (t / 1400) % 1;
 		const dim = 0.55 + 0.45 * (0.5 + 0.5 * Math.cos(t / 260));
 		return {
@@ -157,7 +160,7 @@ export const leaving = (face: KeyFace): Scene =>
  * approaches the end so it never claims completion before the monitor confirms), and a pulsing screen.
  */
 export const arriving = (face: KeyFace, expectedMs = 7000): Scene =>
-	looping((t) => {
+	looping("arriving", (t) => {
 		const progress = 0.92 * (1 - Math.exp(-2.2 * (t / expectedMs)));
 		const pulse = 0.5 + 0.5 * Math.sin(t / 180);
 		return {
@@ -173,7 +176,7 @@ export const arriving = (face: KeyFace, expectedMs = 7000): Scene =>
 
 /** Switch confirmed on this key: flash, ring completes, check pops in, then settle as selected. */
 export const activate = (face: KeyFace): Scene =>
-	transition(
+	transition("activate",
 		900,
 		(t) => {
 			const visual = activeVisual(face);
@@ -197,7 +200,7 @@ export const activate = (face: KeyFace): Scene =>
  * outside the plugin.
  */
 export const deactivate = (face: KeyFace, fromSelected = false): Scene =>
-	transition(
+	transition("deactivate",
 		750,
 		(t) => {
 			const k = easeInOut(t / 750);
@@ -217,7 +220,7 @@ export const deactivate = (face: KeyFace, fromSelected = false): Scene =>
 
 /** A failed switch or query: red shake with a cross (or "!" for errors), then hand over to `then`. */
 export const failed = (face: KeyFace, then: Scene, badge: "cross" | "bang" = "cross"): Scene =>
-	transition(
+	transition("failed",
 		1800,
 		(t) => {
 			const shake = t < 600 ? Math.sin(t / 22) * 7 * (1 - t / 600) : 0;
@@ -242,7 +245,7 @@ export const failed = (face: KeyFace, then: Scene, badge: "cross" | "bang" = "cr
 
 /** Returning to selected after a switch away from this input failed: the drained ring refills green. */
 export const restore = (face: KeyFace): Scene =>
-	transition(
+	transition("restore",
 		800,
 		(t) => {
 			const k = easeOut(t / 800);
@@ -260,7 +263,7 @@ export const restore = (face: KeyFace): Scene =>
 
 /** The switch was sent but could not be confirmed (both inputs look the same): yellow "?" then selected. */
 export const unconfirmed = (face: KeyFace): Scene =>
-	transition(
+	transition("unconfirmed",
 		1600,
 		(t) => {
 			const blink = 0.5 + 0.5 * Math.cos(t / 120);

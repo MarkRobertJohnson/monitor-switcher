@@ -1,0 +1,125 @@
+name: Build
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  checks: write # test result reports
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build, test and package
+    # The helper is built with the .NET Framework's csc.exe and calls Windows-only NVAPI.
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: pwsh
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: streamdeck/package-lock.json
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      # --- Native helper -----------------------------------------------------------------------------------------
+
+      - name: Build helper (csc.exe)
+        run: ./native/build.ps1
+
+      - name: Test helper
+        run: >
+          dotnet test native/tests --configuration Release
+          --collect:"XPlat Code Coverage"
+          --results-directory native/TestResults
+          --logger "trx;LogFileName=native.trx"
+
+      # --- Stream Deck plugin ------------------------------------------------------------------------------------
+
+      - name: Install plugin dependencies
+        working-directory: streamdeck
+        run: npm ci
+
+      - name: Typecheck plugin
+        working-directory: streamdeck
+        run: npm run typecheck
+
+      - name: Test plugin
+        working-directory: streamdeck
+        run: npm test
+
+      - name: Build plugin
+        working-directory: streamdeck
+        run: npm run build
+
+      - name: Validate and package plugin
+        working-directory: streamdeck
+        run: npm run pack
+
+      # --- Reports -----------------------------------------------------------------------------------------------
+
+      - name: Helper test results
+        if: ${{ !cancelled() }}
+        uses: dorny/test-reporter@v1
+        with:
+          name: Helper tests (xUnit)
+          path: native/TestResults/*.trx
+          reporter: dotnet-trx
+
+      - name: Plugin test results
+        if: ${{ !cancelled() }}
+        uses: dorny/test-reporter@v1
+        with:
+          name: Plugin tests (Vitest)
+          path: streamdeck/reports/junit.xml
+          reporter: java-junit
+
+      - name: Coverage report
+        if: ${{ !cancelled() }}
+        uses: danielpalme/ReportGenerator-GitHub-Action@5
+        with:
+          # The trx logger copies each coverage file into a nested folder; take only the original.
+          reports: native/TestResults/*/coverage.cobertura.xml;streamdeck/reports/coverage/cobertura-coverage.xml
+          targetdir: coverage-report
+          reporttypes: Html;MarkdownSummaryGithub;Badges
+          title: monitor-switcher coverage
+
+      - name: Coverage summary
+        if: ${{ !cancelled() }}
+        run: Get-Content coverage-report/SummaryGithub.md | Add-Content $env:GITHUB_STEP_SUMMARY
+
+      - name: Upload coverage report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-report
+          path: coverage-report
+
+      - name: Upload test results
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: |
+            native/TestResults
+            streamdeck/reports
+
+      - name: Upload plugin package
+        uses: actions/upload-artifact@v4
+        with:
+          name: com.monitorswitcher.input.streamDeckPlugin
+          path: streamdeck/dist/com.monitorswitcher.input.streamDeckPlugin
+          if-no-files-found: error

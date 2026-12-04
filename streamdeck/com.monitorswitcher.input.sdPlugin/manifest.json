@@ -11,19 +11,36 @@
 	"CodePath": "bin/plugin.js",
 	"PropertyInspectorPath": "ui/select-input.html",
 	"SDKVersion": 3,
-	"Software": { "MinimumVersion": "7.1" },
-	"OS": [{ "Platform": "windows", "MinimumVersion": "10" }],
-	"Nodejs": { "Version": "24", "Debug": "enabled" },
+	"Software": {
+		"MinimumVersion": "7.1"
+	},
+	"OS": [
+		{
+			"Platform": "windows",
+			"MinimumVersion": "10"
+		}
+	],
+	"Nodejs": {
+		"Version": "24",
+		"Debug": "enabled"
+	},
 	"Actions": [
 		{
 			"Name": "Select Input",
 			"UUID": "com.monitorswitcher.input.select",
 			"Icon": "imgs/actions/select/icon",
 			"Tooltip": "Switches the monitor to this input, unless it is already selected.",
-			"Controllers": ["Keypad"],
+			"Controllers": [
+				"Keypad"
+			],
 			"UserTitleEnabled": false,
 			"SupportedInMultiActions": false,
-			"States": [{ "Image": "imgs/actions/select/key", "ShowTitle": false }]
+			"States": [
+				{
+					"Image": "imgs/actions/select/key",
+					"ShowTitle": false
+				}
+			]
 		}
 	]
 }

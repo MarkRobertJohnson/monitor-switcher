@@ -1,5 +1,4 @@
 import streamDeck, {
-	action,
 	type DidReceiveSettingsEvent,
 	type KeyAction,
 	type KeyDownEvent,
@@ -37,8 +36,11 @@ const logger = streamDeck.logger.createScope("select-input");
  * key's input already, and otherwise switches and waits for the monitor to confirm. Every key for the input being
  * left and the input being selected animates through the switch, wherever it sits on the Stream Deck.
  */
-@action({ UUID: "com.monitorswitcher.input.select" })
 export class SelectInput extends SingletonAction<Settings> {
+	// The action's UUID in manifest.json. This is what the SDK's @action decorator sets; declaring it directly keeps
+	// the code free of decorators, which not every TypeScript toolchain (e.g. the test runner) compiles.
+	override readonly manifestId = "com.monitorswitcher.input.select";
+
 	readonly #keys = new Map<string, Key>();
 	#current: Current;
 	#busy = false;

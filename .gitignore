@@ -1,5 +1,16 @@
 node_modules/
-native/bin/
-streamdeck/com.monitorswitcher.input.sdPlugin/bin/
 *.tmp
+
+# Build output
+native/bin/
+native/**/obj/
+native/core/bin/
+native/tests/bin/
+streamdeck/com.monitorswitcher.input.sdPlugin/bin/
 streamdeck/com.monitorswitcher.input.sdPlugin/logs/
+streamdeck/dist/
+
+# Test and coverage reports
+native/TestResults/
+streamdeck/reports/
+coverage-report/

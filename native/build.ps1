@@ -16,6 +16,7 @@ if (-not (Test-Path -LiteralPath $csc)) { throw "C# compiler not found: $csc" }
 $outputDirectory = Split-Path -Parent $OutputPath
 New-Item -ItemType Directory -Force -Path $outputDirectory | Out-Null
 
-& $csc /nologo /optimize+ /platform:x64 /target:exe "/out:$OutputPath" (Join-Path $PSScriptRoot 'MonitorInputSwitch.cs')
+$sources = Get-ChildItem -LiteralPath (Join-Path $PSScriptRoot 'src') -Filter '*.cs' | ForEach-Object FullName
+& $csc /nologo /optimize+ /platform:x64 /target:exe "/out:$OutputPath" $sources
 if ($LASTEXITCODE -ne 0) { throw "csc failed with exit code $LASTEXITCODE" }
 Get-Item -LiteralPath $OutputPath

@@ -45,7 +45,7 @@ const escapeXml = (text: string): string =>
 
 const fixed = (n: number): string => (Math.round(n * 100) / 100).toString();
 
-function arcPath(from: number, to: number, radius: number): string {
+export function arcPath(from: number, to: number, radius: number): string {
 	const span = Math.max(0, Math.min(1, to - from));
 	if (span <= 0.0005) return "";
 	if (span >= 0.9995) {

@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    The hardware-independent logic of MonitorInputSwitch.exe as a library, so the unit tests (and their coverage)
+    can reference it. The EXE itself is built from ../src by ../build.ps1 with the .NET Framework's csc.exe.
+  -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <LangVersion>5</LangVersion>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <RootNamespace>MonitorInputSwitch</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="..\src\Core.cs" Link="Core.cs" />
+  </ItemGroup>
+
+</Project>
