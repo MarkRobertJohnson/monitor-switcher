@@ -206,9 +206,9 @@ The plugin's tests fail if coverage drops below 90% of lines, functions and stat
 
 1. Builds the helper with `csc.exe` and runs its xUnit tests with coverage.
 2. Installs, type-checks, tests (with coverage), builds, validates and packages the plugin.
-3. Publishes test results as check runs, one for each suite.
-4. Merges both coverage reports with ReportGenerator into an HTML report, and writes a coverage summary to the
-   run page.
+3. Writes each suite's test results to the run's summary page.
+4. Merges both coverage reports with ReportGenerator into an HTML report, and adds a coverage summary to the same
+   page.
 5. Uploads these artifacts:
 
 | Artifact | Contains |
